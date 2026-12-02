@@ -7,7 +7,7 @@ const SHELL = ['./', './index.html', './app.js', './data.js', './manifest.webman
   .map(path => new URL(path, APP_ROOT).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL.map(file => new Request(file, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', event => {
