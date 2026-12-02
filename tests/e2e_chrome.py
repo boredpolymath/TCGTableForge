@@ -298,6 +298,24 @@ def run():
                 width = mobile.evaluate("({body:document.body.scrollWidth, viewport:innerWidth})")
                 assert width["body"] <= width["viewport"], (viewport_width, width)
             mobile.set_viewport_size({"width": 320, "height": 740})
+            # Scroll the board to its last row without moving either navigation bar.
+            edges = mobile.evaluate("""() => {
+                const workspace = document.querySelector('.workspace');
+                workspace.scrollTop = workspace.scrollHeight;
+                const positions = {
+                    scroll: workspace.scrollTop,
+                    top: document.querySelector('.app > aside').getBoundingClientRect().top,
+                    bottom: document.querySelector('.topbar').getBoundingClientRect().bottom,
+                    root: document.scrollingElement.scrollTop,
+                    height: innerHeight,
+                };
+                workspace.scrollTop = 0;
+                return positions;
+            }""")
+            assert edges["scroll"] > 100, edges
+            assert abs(edges["top"]) <= 1, edges
+            assert abs(edges["bottom"] - edges["height"]) <= 1, edges
+            assert abs(edges["root"]) <= 1, edges
             mobile.locator("#listView").click()
             audit_touch_targets(mobile)
             for viewport_width in (320, 375, 768, 1280):
