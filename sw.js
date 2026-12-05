@@ -3,7 +3,7 @@ const APP_ROOT = self.registration.scope;
 const CACHE_PREFIX = 'tcg-tableforge-shell-' + APP_ROOT + ':';
 const CACHE_VERSION = '__BUILD_CACHE_VERSION__';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
-const SHELL = ['./', './index.html', './app.js', './data.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png']
+const SHELL = ['./', './index.html', './analytics.js', './analytics.css', './app.js', './data.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png']
   .map(path => new URL(path, APP_ROOT).href);
 const SHELL_URLS = new Set(SHELL);
 
