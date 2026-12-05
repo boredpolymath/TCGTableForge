@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 RUNTIME_FILES = [
-    "index.html", "app.js", "data.js", "sw.js", "manifest.webmanifest",
+    "index.html", "analytics.js", "analytics.css", "app.js", "data.js", "sw.js", "manifest.webmanifest",
     "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "LICENSE"
 ]
 

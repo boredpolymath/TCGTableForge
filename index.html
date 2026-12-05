@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="frame-src https://boredpolymath-analytics-bridge.boredpolymathstudios.chatgpt.site">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#262626"><meta name="description" content="Map the path from a trading card game world to the mechanics that bring it to life.">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TableForge"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><title>TCG TableForge</title>
@@ -149,6 +150,8 @@
       .toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
     }
   </style>
+  <link rel="stylesheet" href="./analytics.css">
+  <script src="./analytics.js" data-app="TCGTableForge" data-bridge-url="https://boredpolymath-analytics-bridge.boredpolymathstudios.chatgpt.site/gtm-bridge" defer></script>
 </head>
 <body>
 <div class="app"><aside aria-label="Project navigation">
