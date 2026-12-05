@@ -137,7 +137,14 @@ def run():
             page.locator("#relationshipLabel").select_option(value="__custom__")
             page.locator("#customRelationshipLabel").fill("Complicates")
             page.locator("#saveRelation").click()
-            assert "1 link" in page.locator(".relation-mark").first.inner_text()
+            for title in ("First world", "Core mechanic"):
+                link = page.get_by_role("button", name=f"View connections for {title}")
+                assert "1 link" in link.inner_text()
+            assert "connect" in page.get_by_role("button", name="View connections for Open question").inner_text()
+            page.locator("#listView").click()
+            assert page.locator(".list-row").count() == 5
+            page.locator("#boardView").click()
+            assert "1 link" in page.get_by_role("button", name="View connections for Core mechanic").inner_text()
 
             add_card("Temporary card", "Question")
             page.locator(".card-main").filter(has_text="Temporary card").click()
@@ -290,6 +297,15 @@ def run():
             project_site.wait_for_function("navigator.serviceWorker.controller !== null", timeout=10000)
             scope = project_site.evaluate("navigator.serviceWorker.controller.scriptURL")
             assert scope.endswith("/TCGTableForge/sw.js"), scope
+            cached_urls = project_site.evaluate("""async () => {
+                const scope = new URL('./', location.href).href;
+                const key = (await caches.keys()).find(name => name.startsWith('tcg-tableforge-shell-' + scope + ':'));
+                const cache = await caches.open(key);
+                const previous = (await cache.keys()).length;
+                const response = await fetch('./app.js?preview=1');
+                return { ok: response.ok, previous, after: (await cache.keys()).length };
+            }""")
+            assert cached_urls['ok'] and cached_urls['after'] == cached_urls['previous'], cached_urls
 
             # Edits from a tab with an outdated workspace must keep the saved copy intact.
             stale = context.new_page()
