@@ -291,6 +291,21 @@ def run():
             scope = project_site.evaluate("navigator.serviceWorker.controller.scriptURL")
             assert scope.endswith("/TCGTableForge/sw.js"), scope
 
+            # Edits from a tab with an outdated workspace must keep the saved copy intact.
+            stale = context.new_page()
+            stale.goto(origin, wait_until="networkidle")
+            page.locator("#settingsBtn").click()
+            page.locator("#editProjectDesc").fill("Committed in the current tab")
+            page.locator("#saveSettings").click()
+            page.wait_for_function("JSON.parse(localStorage.getItem('world-mechanic-projects-v1'))[0].description === 'Committed in the current tab'")
+            stale.locator("#settingsBtn").click()
+            stale.locator("#editProjectDesc").fill("Edit from the stale tab")
+            stale.locator("#saveSettings").click()
+            stale.get_by_text("Projects changed in another tab. Export", exact=False).wait_for()
+            assert stale.get_by_text("Edit from the stale tab", exact=True).is_visible()
+            assert stale.evaluate("JSON.parse(localStorage.getItem('world-mechanic-projects-v1'))[0].description") == "Committed in the current tab"
+            stale.close()
+
             mobile = context.new_page()
             mobile.goto(origin, wait_until="networkidle")
             for viewport_width in (320, 375, 768, 1280):

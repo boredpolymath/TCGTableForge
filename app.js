@@ -12,17 +12,38 @@
     {cardId:'q1',type:'Question',title:'Can a crew return empty-handed?',notes:'Test whether retreating early feels like a meaningful choice or a missed turn.',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}
   ],relationships:[{relationshipId:'r1',fromCardId:'w1',toCardId:'m1',label:'Expresses',createdAt:new Date().toISOString()},{relationshipId:'r2',fromCardId:'t1',toCardId:'m2',label:'Supports',createdAt:new Date().toISOString()},{relationshipId:'r3',fromCardId:'p1',toCardId:'m1',label:'Creates Tension With',createdAt:new Date().toISOString()}]};
   const KEY='world-mechanic-projects-v1';let projects=[],currentId=null,filter='All types',query='',sort='Recently modified',view='board',saveTimer=null,toastTimer=null,saveState='saved',refreshing=false;
+  let storedProjects = null;
   const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
   const current=()=>projects.find(p=>p.projectId===currentId)||null;
   const now=()=>new Date().toISOString();
   function toast(msg,error=false){let el=$('#toast');el.setAttribute('role',error?'alert':'status');el.setAttribute('aria-live',error?'assertive':'polite');el.textContent=msg;el.className='toast show'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',3200)}
-  function renderStatus(){const online=navigator.onLine;document.querySelectorAll('.footer-status').forEach(el=>{el.innerHTML=`<span class="footer-status-item" data-connectivity="${online?'online':'offline'}"><i class="footer-status-dot" aria-hidden="true"></i>${online?'Online':'Offline'}</span><span class="footer-status-item" data-save="${saveState}"><i class="footer-status-dot" aria-hidden="true"></i>${saveState==='saving'?'Saving…':saveState==='error'?'Save failed':'Saved on this device'}</span>`})}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(projects));saveState='saved';renderStatus();return true}catch(e){saveState='error';renderStatus();toast('Could not save locally. Export a JSON backup and free browser storage before continuing.',true);return false}}
+  function renderStatus(){const online=navigator.onLine;document.querySelectorAll('.footer-status').forEach(el=>{el.innerHTML=`<span class="footer-status-item" data-connectivity="${online?'online':'offline'}"><i class="footer-status-dot" aria-hidden="true"></i>${online?'Online':'Offline'}</span><span class="footer-status-item" data-save="${saveState}"><i class="footer-status-dot" aria-hidden="true"></i>${saveState==='saving'?'Saving…':saveState==='error'?'Save failed':saveState==='conflict'?'Unsaved · Projects changed in another tab':'Saved on this device'}</span>`})}
+  function persist(){
+    try {
+      if (localStorage.getItem(KEY) !== storedProjects) {
+        saveState = 'conflict';
+        renderStatus();
+        toast('Projects changed in another tab. Export a JSON backup of your edits before reloading.', true);
+        return false;
+      }
+      const value = JSON.stringify(projects);
+      localStorage.setItem(KEY, value);
+      storedProjects = value;
+      saveState = 'saved';
+      renderStatus();
+      return true;
+    } catch {
+      saveState = 'error';
+      renderStatus();
+      toast('Could not save locally. Export a JSON backup and free browser storage before continuing.', true);
+      return false;
+    }
+  }
   function flushSave(){clearTimeout(saveTimer);saveTimer=null;return persist()}
   function save(){clearTimeout(saveTimer);saveState='saving';renderStatus();saveTimer=setTimeout(()=>{saveTimer=null;persist()},180)}
   function loadSampleProject(){let sample=projects.find(p=>p.projectId==='sample-project');if(!sample){sample=JSON.parse(JSON.stringify(seed));const stamp=now();sample.createdAt=stamp;sample.updatedAt=stamp;sample.cards.forEach(c=>{c.createdAt=stamp;c.updatedAt=stamp});sample.relationships.forEach(r=>{r.createdAt=stamp});projects.unshift(sample)}currentId=sample.projectId;save();render();toast('Sample project loaded. Explore the cards and connections, then create your own project when you’re ready.')}
-  function load(){try{const raw=localStorage.getItem(KEY);projects=raw?JSON.parse(raw):[];if(!Array.isArray(projects))throw Error();}catch(e){projects=[];toast('Stored project data could not be read. Start a new project or load the sample; export any recoverable data from browser storage.',true)}let migrated=false;projects.forEach(p=>{if(!Array.isArray(p.customRelationshipLabels)){p.customRelationshipLabels=[];migrated=true}if(Array.isArray(p.cards))p.cards.forEach(c=>{if(TYPE_ALIASES[c.type]){c.type=TYPE_ALIASES[c.type];migrated=true}})});if(migrated)save();currentId=projects[0]?.projectId||null;render()}
+  function load(){try{const raw=localStorage.getItem(KEY);storedProjects=raw;projects=raw?JSON.parse(raw):[];if(!Array.isArray(projects))throw Error();}catch(e){projects=[];toast('Stored project data could not be read. Start a new project or load the sample; export any recoverable data from browser storage.',true)}let migrated=false;projects.forEach(p=>{if(!Array.isArray(p.customRelationshipLabels)){p.customRelationshipLabels=[];migrated=true}if(Array.isArray(p.cards))p.cards.forEach(c=>{if(TYPE_ALIASES[c.type]){c.type=TYPE_ALIASES[c.type];migrated=true}})});if(migrated)save();currentId=projects[0]?.projectId||null;render()}
   function render(){renderNav();renderWorkspace();renderStatus()}
   function renderNav(){const nav=$('#projectList');nav.innerHTML=projects.map(p=>`<button class="project-item ${p.projectId===currentId?'active':''}" data-open="${esc(p.projectId)}"><i class="project-dot"></i><span class="project-name">${esc(p.name)}</span></button>`).join('');nav.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{currentId=b.dataset.open;query='';filter='All types';render()});$('#crumbName').textContent=current()?.name||'No project selected';}
   function filteredCards(p){let cards=p.cards.filter(c=>(filter==='All types'||c.type===filter)&&(!query||(c.title+' '+c.notes).toLowerCase().includes(query.toLowerCase())));if(sort==='Title')cards.sort((a,b)=>a.title.localeCompare(b.title));else if(sort==='Type')cards.sort((a,b)=>TYPES.indexOf(a.type)-TYPES.indexOf(b.type)||a.title.localeCompare(b.title));else cards.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));return cards}

@@ -42,7 +42,7 @@ After the app has loaded once from localhost or HTTPS, its service worker caches
 
 ## Your projects, on your device
 
-TableForge has no account, cloud sync, or server-side project storage. Project data stays in the current browser on the current device. Clearing the browser's site data may delete it, so keep JSON backups of work you want to preserve. The app's **Clear all data** action removes every TableForge project in this browser after a confirmation step.
+TableForge has no account, cloud sync, or server-side project storage. Project data stays in the current browser on the current device. Clearing the browser's site data may delete it, so keep JSON backups of work you want to preserve. If a save reports changes from another tab, export the edited project to JSON before reloading to recover it as a separate copy. The app's **Clear all data** action removes every TableForge project in this browser after a confirmation step.
 
 JSON imports are limited to 10 MB, 5,000 cards, and 10,000 relationships. Card titles can be up to 120 characters, notes up to 3,000, descriptions up to 500, and design goals up to 300. Projects can have up to 100 custom relationship labels, each up to 50 characters. Browser storage quotas vary by browser and device, so export backups regularly and before clearing site data.
 
