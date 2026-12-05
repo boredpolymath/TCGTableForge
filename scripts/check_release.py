@@ -71,9 +71,10 @@ def main():
 
     service_worker = (ROOT / "sw.js").read_text()
     assert "CACHE_PREFIX = 'tcg-tableforge-shell-'" in service_worker
-    assert "request.mode === 'navigate'" in service_worker
     assert "__BUILD_CACHE_VERSION__" in service_worker
-    assert "url.pathname.startsWith(scopePath)" in service_worker
+    assert "request.url.startsWith(APP_ROOT)" in service_worker
+    assert "SHELL_URLS.has(url.href)" in service_worker
+    assert ".put(" not in service_worker
     assert not re.search(r"(?:fonts\.googleapis|google-analytics|googletagmanager)", (ROOT / "index.html").read_text(), re.I)
 
     app_script = (ROOT / "app.js").read_text()
